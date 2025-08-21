@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🎲 Roll The Lucky Dice! – MAHAKAL</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #1a1a1a, #333);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    .heading {
+      font-size: 32px;
+      font-weight: bold;
+      color: #00ffcc;
+      text-shadow: 0 0 10px #00ffcc, 0 0 20px #00ccff, 0 0 30px #0099ff;
+      margin: 20px 0;
+    }
+    canvas {
+      background: #222;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+    #controls {
+      margin-top: 20px;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background: #00ccff;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #0099cc;
+    }
+    footer {
+      margin-top: 30px;
+      font-size: 14px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="heading">🎲 Roll The Lucky Dice! – MAHAKAL</h1>
+  <div id="controls">
+    <input type="text" id="mobile" placeholder="Enter Mobile Number">
+    <button onclick="startGame()">Start Game</button>
+    <button onclick="toggleMusic()">🎵 Music</button>
+  </div>
+  <canvas id="diceCanvas" width="400" height="200"></canvas>
+  <footer>Powered by MAHAKAL</footer>
+
+  <audio id="rollSound" src="https://www.soundjay.com/mechanical/sounds/mechanical-clonk-1.mp3"></audio>
+  <audio id="bgMusic" src="https://www.bensound.com/bensound-music/bensound-epic.mp3" loop></audio>
+
+  <script>
+    const canvas = document.getElementById("diceCanvas");
+    const ctx = canvas.getContext("2d");
+    const rollSound = document.getElementById("rollSound");
+    const bgMusic = document.getElementById("bgMusic");
+
+    let rolling = false;
+
+    function drawDice(x, y, value) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x, y, 80, 80);
+      ctx.strokeStyle = "#000";
+      ctx.strokeRect(x, y, 80, 80);
+      ctx.fillStyle = "#000";
+      ctx.font = "40px Arial";
+      ctx.fillText(value, x + 25, y + 55);
+    }
+
+    function rollDice() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const dice1 = Math.floor(Math.random() * 6) + 1;
+      const dice2 = Math.floor(Math.random() * 6) + 1;
+      drawDice(80, 60, dice1);
+      drawDice(240, 60, dice2);
+    }
+
+    function startGame() {
+      const mobile = document.getElementById("mobile").value;
+      if (!mobile) {
+        alert("Please enter mobile number");
+        return;
+      }
+
+      const lastPlayed = localStorage.getItem("dice_" + mobile);
+      if (lastPlayed) {
+        const diff = Date.now() - parseInt(lastPlayed);
+        const days = diff / (1000 * 60 * 60 * 24);
+        if (days < 7) {
+          alert("Try after 7 days");
+          return;
+        }
+      }
+
+      localStorage.setItem("dice_" + mobile, Date.now());
+
+      if (!rolling) {
+        rolling = true;
+        rollSound.play();
+        let count = 0;
+        const interval = setInterval(() => {
+          rollDice();
+          count++;
+          if (count > 25) { 
+            clearInterval(interval);
+            rolling = false;
+          }
+        }, 200);
+      }
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        bgMusic.play();
+      } else {
+        bgMusic.pause();
+      }
+    }
+  </script>
+</body>
+</html>
